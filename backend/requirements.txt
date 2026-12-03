@@ -1,7 +1,5 @@
-@"
 fastapi
 uvicorn
 groq
 python-dotenv
 pydantic
-"@ | Set-Content backend\requirements.txt
