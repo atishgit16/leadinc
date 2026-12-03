@@ -1,4 +1,3 @@
-@"
+
 streamlit
 requests
-"@ | Set-Content requirements.txt
