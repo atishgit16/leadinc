@@ -7,11 +7,14 @@ import streamlit as st
 # 1. CONFIGURATION
 # =========================================================
 
-API = os.getenv(
-    "API_BASE_URL",
-    "http://127.0.0.1:8000"
-).rstrip("/")
-
+try:
+    API = st.secrets["API_BASE_URL"].rstrip("/")
+except Exception:
+    API = os.getenv(
+        "API_BASE_URL",
+        "http://127.0.0.1:8000"
+    ).rstrip("/")
+    
 st.set_page_config(
     page_title="Leadinc | Business Workspace",
     page_icon="L",
