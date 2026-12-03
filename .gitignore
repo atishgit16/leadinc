@@ -1,0 +1,9 @@
+@"
+.venv/
+.env
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+.vscode/
+.idea/
+"@ | Set-Content .gitignore
