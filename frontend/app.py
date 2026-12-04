@@ -41,6 +41,12 @@ if "generated_email" not in st.session_state:
 if "email_editor" not in st.session_state:
     st.session_state["email_editor"] = ""
 
+if "workflow_result" not in st.session_state:
+    st.session_state["workflow_result"] = None
+
+if "workflow_input" not in st.session_state:
+    st.session_state["workflow_input"] = None
+
 # =========================================================
 # 3. PROFESSIONAL CSS
 # =========================================================
@@ -289,7 +295,8 @@ with st.sidebar:
         [
             "Business Overview",
             "Lead Assessment",
-            "Email Composer"
+            "Email Composer",
+            "Workflow Generation"
         ],
         key="navigation",
         label_visibility="collapsed"
@@ -303,7 +310,7 @@ with st.sidebar:
     )
 
     st.caption("Leadinc Business Workspace")
-    st.caption("Version 1.0")
+    st.caption("Version 1.1")
 
     st.divider()
 
@@ -335,26 +342,23 @@ if page == "Business Overview":
 
     # Dashboard metrics
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
 
     with col1:
         st.metric(
             "Available Services",
-            "02",
-            help="Two business services are available."
+            "03",
+            help="Three business services are available."
         )
 
     with col2:
-        st.metric(
-            "Lead Assessment",
-            "Available"
-        )
+        st.metric("Lead Assessment", "Available")
 
     with col3:
-        st.metric(
-            "Email Composer",
-            "Available"
-        )
+        st.metric("Email Composer", "Available")
+
+    with col4:
+        st.metric("Workflow Generation", "Available")
 
     st.write("")
 
@@ -363,20 +367,16 @@ if page == "Business Overview":
         unsafe_allow_html=True
     )
 
-    col1, col2 = st.columns(2)
+    col1, col2, col3 = st.columns(3)
 
     with col1:
-
         with st.container(border=True):
-
             st.markdown("### Lead Assessment")
-
             st.write(
                 "Evaluate business contacts, understand "
                 "their relevance, identify opportunities "
                 "and determine suitable next steps."
             )
-
             st.button(
                 "Open Lead Assessment",
                 key="open_lead",
@@ -386,23 +386,35 @@ if page == "Business Overview":
             )
 
     with col2:
-
         with st.container(border=True):
-
             st.markdown("### Email Composer")
-
             st.write(
                 "Prepare personalized business emails "
                 "for introductions, meetings, partnerships "
                 "and professional follow-ups."
             )
-
             st.button(
                 "Open Email Composer",
                 key="open_email",
                 use_container_width=True,
                 on_click=change_page,
                 args=("Email Composer",)
+            )
+
+    with col3:
+        with st.container(border=True):
+            st.markdown("### Workflow Generation")
+            st.write(
+                "Analyze internal business processes and create "
+                "step-by-step automation plans with tools, "
+                "approval points and expected benefits."
+            )
+            st.button(
+                "Open Workflow Generation",
+                key="open_workflow",
+                use_container_width=True,
+                on_click=change_page,
+                args=("Workflow Generation",)
             )
 
     st.write("")
@@ -418,6 +430,7 @@ if page == "Business Overview":
     st.write("3. Review the lead score and opportunities.")
     st.write("4. Prepare a personalized business email.")
     st.write("5. Review and download your email draft.")
+    st.write("6. Generate an automation plan for an internal business process.")
 
 # =========================================================
 # 8. LEAD ASSESSMENT
@@ -792,14 +805,274 @@ elif page == "Email Composer":
             "before sending the email."
         )
 
+
 # =========================================================
-# 10. FOOTER
+# 10. WORKFLOW GENERATION
+# =========================================================
+
+elif page == "Workflow Generation":
+
+    st.markdown(
+        '<div class="page-title">Internal Process & Workflow Automation</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="page-description">'
+        'Describe an internal company process and generate a practical '
+        'step-by-step automation plan.'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    st.info(
+        "This feature creates an automation plan. It does not execute "
+        "the workflow or connect to company systems automatically."
+    )
+
+    with st.form("workflow_form"):
+
+        st.markdown("### Process Information")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            process_name = st.text_input(
+                "Process Name",
+                placeholder="e.g. Employee Leave Management"
+            )
+
+        with col2:
+            department = st.selectbox(
+                "Department",
+                [
+                    "Human Resources",
+                    "Sales",
+                    "Marketing",
+                    "Finance",
+                    "Operations",
+                    "Customer Support",
+                    "IT",
+                    "Administration",
+                    "Other"
+                ]
+            )
+
+        current_process = st.text_area(
+            "How is this process currently handled?",
+            placeholder=(
+                "Explain the current steps. Example: Employees send "
+                "leave requests by email and HR manually updates an Excel sheet."
+            ),
+            height=120
+        )
+
+        main_problem = st.text_area(
+            "What is the main problem?",
+            placeholder=(
+                "Example: Approvals are delayed, requests are missed "
+                "and records are difficult to track."
+            ),
+            height=100
+        )
+
+        automation_goal = st.text_area(
+            "What do you want to improve or automate?",
+            placeholder=(
+                "Example: Automate request submission, manager approval, "
+                "status tracking and employee notifications."
+            ),
+            height=100
+        )
+
+        workflow_submitted = st.form_submit_button(
+            "Generate Workflow Plan",
+            type="primary",
+            use_container_width=True
+        )
+
+    if workflow_submitted:
+
+        required_values = [
+            process_name.strip(),
+            current_process.strip(),
+            main_problem.strip(),
+            automation_goal.strip()
+        ]
+
+        if not all(required_values):
+            st.warning("Please complete all required fields.")
+
+        else:
+            workflow_payload = {
+                "process_name": process_name.strip(),
+                "department": department,
+                "current_process": current_process.strip(),
+                "main_problem": main_problem.strip(),
+                "automation_goal": automation_goal.strip()
+            }
+
+            with st.spinner("Analyzing the process and preparing a workflow..."):
+                data, error = api_post(
+                    "generate-workflow",
+                    workflow_payload
+                )
+
+            if error:
+                st.error(error)
+
+            else:
+                workflow = data.get("workflow")
+
+                if not isinstance(workflow, dict):
+                    st.error(
+                        "The backend returned an invalid workflow. "
+                        "Please check the API response."
+                    )
+                else:
+                    st.session_state["workflow_result"] = workflow
+                    st.session_state["workflow_input"] = workflow_payload
+                    st.success("Workflow plan generated successfully.")
+
+    # Display the generated workflow outside the form so it remains
+    # visible after Streamlit reruns.
+    workflow_result = st.session_state.get("workflow_result")
+
+    if workflow_result:
+
+        st.divider()
+        st.markdown("### Generated Workflow Plan")
+
+        saved_input = st.session_state.get("workflow_input") or {}
+        st.caption(
+            f"Process: {saved_input.get('process_name', 'Not specified')}  |  "
+            f"Department: {saved_input.get('department', 'Not specified')}"
+        )
+
+        # Recognize common response keys while also displaying any
+        # additional fields returned by the backend.
+        section_aliases = {
+            "Process Overview": [
+                "process_overview", "overview", "process_description"
+            ],
+            "Problem Summary": [
+                "problem_summary", "problem", "identified_problem"
+            ],
+            "Root Causes": [
+                "root_causes", "causes", "key_causes"
+            ],
+            "Step-by-Step Workflow": [
+                "workflow_steps", "steps", "automated_workflow", "workflow"
+            ],
+            "Recommended Tools": [
+                "recommended_tools", "tools", "suggested_tools"
+            ],
+            "Human Approval Checkpoints": [
+                "approval_checkpoints", "human_approval_points",
+                "approval_points"
+            ],
+            "Expected Benefits": [
+                "expected_benefits", "benefits", "business_benefits"
+            ]
+        }
+
+        displayed_keys = set()
+
+        for section_title, aliases in section_aliases.items():
+            matched_key = next(
+                (key for key in aliases if key in workflow_result),
+                None
+            )
+
+            if matched_key is None:
+                continue
+
+            value = workflow_result[matched_key]
+            displayed_keys.add(matched_key)
+
+            with st.container(border=True):
+                st.markdown(f"**{section_title}**")
+
+                if isinstance(value, list):
+                    if value:
+                        for index, item in enumerate(value, start=1):
+                            if isinstance(item, dict):
+                                heading = (
+                                    item.get("step")
+                                    or item.get("title")
+                                    or item.get("name")
+                                    or f"Step {index}"
+                                )
+                                description = (
+                                    item.get("description")
+                                    or item.get("action")
+                                    or item.get("details")
+                                    or ""
+                                )
+                                st.markdown(f"**{index}. {heading}**")
+                                if description:
+                                    st.write(description)
+
+                                for key, detail in item.items():
+                                    if key not in {
+                                        "step", "title", "name",
+                                        "description", "action", "details"
+                                    }:
+                                        st.caption(f"{key.replace('_', ' ').title()}: {detail}")
+                            else:
+                                st.markdown(f"{index}. {item}")
+                    else:
+                        st.caption("No items provided.")
+
+                elif isinstance(value, dict):
+                    for key, detail in value.items():
+                        st.markdown(f"**{key.replace('_', ' ').title()}**")
+                        st.write(detail)
+
+                else:
+                    st.write(value)
+
+        # Display any extra fields returned by the AI instead of hiding them.
+        extra_fields = {
+            key: value
+            for key, value in workflow_result.items()
+            if key not in displayed_keys
+        }
+
+        if extra_fields:
+            with st.expander("Additional Workflow Details"):
+                for key, value in extra_fields.items():
+                    st.markdown(f"**{key.replace('_', ' ').title()}**")
+                    if isinstance(value, (list, dict)):
+                        st.json(value)
+                    else:
+                        st.write(value)
+
+        st.download_button(
+            "Download Workflow Plan",
+            data=__import__("json").dumps(
+                workflow_result,
+                indent=2,
+                ensure_ascii=False
+            ),
+            file_name="leadinc_workflow_plan.json",
+            mime="application/json",
+            use_container_width=True
+        )
+
+        if st.button("Clear Workflow Result", key="clear_workflow"):
+            st.session_state["workflow_result"] = None
+            st.session_state["workflow_input"] = None
+            st.rerun()
+
+# =========================================================
+# 11. FOOTER
 # =========================================================
 
 st.markdown(
     """
     <div class="footer">
-        Leadinc Business Workspace · Version 1.0
+        Leadinc Business Workspace · Version 1.1
     </div>
     """,
     unsafe_allow_html=True
